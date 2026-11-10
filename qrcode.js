@@ -1,4 +1,4 @@
-// QR-koder på tv:n (v0.39.1). qrcode-generator 1.4.4 av Kazuhiko Arase, MIT-licens, oförändrad utom exporten sist.
+// QR-koder på tv:n (v0.39.2). qrcode-generator 1.4.4 av Kazuhiko Arase, MIT-licens, oförändrad utom exporten sist.
 //---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
