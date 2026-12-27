@@ -985,3 +985,15 @@ body.storskarm #app:has(.ka) { padding: 0; }
 .qp-qr svg { width: 100%; height: auto; display: block; }
 .qp-gamed .qp-ga { margin: 0; max-width: 22em; text-align: left; }
 .qp-gamed .qp-kod { text-align: left; font-size: clamp(56px, 9vw, 160px); }
+
+/* reservläge: raden överst (reserv.js) */
+.reserv { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; padding: 10px 14px; background: var(--stout-3); color: var(--cream); border-bottom: 2px solid var(--gold); font-size: 15px; }
+.reserv [hidden] { display: none; }
+.reserv p { margin: 0; }
+.reserv .reserv-status { flex-basis: 100%; order: 2; font-weight: 600; }
+.reserv-form { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.reserv-form input { flex: 1 1 260px; max-width: 420px; min-height: 44px; padding: 0 12px; font: inherit; color: var(--cream); background: var(--stout); border: 1px solid var(--cream-3); border-radius: 10px; }
+.reserv-form small { flex-basis: 100%; opacity: .8; }
+.reserv-knappar { display: flex; flex-wrap: wrap; gap: 8px; }
+.reserv-knappar a, .reserv button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; color: var(--cream); background: transparent; border: 1px solid var(--cream-3); border-radius: 10px; }
+body.storskarm .reserv { display: none; }   /* storbildsläget fyller skärmen */

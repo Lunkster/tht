@@ -1,8 +1,9 @@
 // Inmatning: välj deltävling → välj/skapa boll → mata in hål för hål (autospar).
-import { api, write, login, logout, isLoggedIn, arMarkor, arAdmin, esc, fmt, datum, poang, nuNav, aktuell } from './lib.js?v=0.39.1';
+import { api, write, login, logout, isLoggedIn, arMarkor, arAdmin, esc, fmt, datum, poang, nuNav, aktuell } from './lib.js?v=0.39.2';
+import { loginFel } from './reserv.js?v=0.39.2';
 
-import { renderScorekort } from './scorekort.js?v=0.39.1';
-import { minnenWidget } from './minnen.js?v=0.39.1';
+import { renderScorekort } from './scorekort.js?v=0.39.2';
+import { minnenWidget } from './minnen.js?v=0.39.2';
 
 const app = document.getElementById('app');
 const pending = new Map(); // `${runda}-${hal}` -> {runda_id, hal_nr, slag, puttar} som inte sparats än
@@ -36,7 +37,9 @@ export function visaLogin(titel, klar, under = 'Skriv THT-koden (admin) eller ma
     e.preventDefault();
     const msg = document.getElementById('loginmsg');
     msg.textContent = 'Loggar in …';
-    if (await login(document.getElementById('kod').value)) klar();
+    let ok;
+    try { ok = await login(document.getElementById('kod').value); } catch { msg.textContent = loginFel(); return; }
+    if (ok) klar();
     else msg.textContent = 'Fel kod – försök igen.';
   };
 }
