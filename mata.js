@@ -1,9 +1,9 @@
 // Inmatning: välj deltävling → välj/skapa boll → mata in hål för hål (autospar).
-import { api, write, login, logout, isLoggedIn, arMarkor, arAdmin, esc, fmt, datum, poang, nuNav, aktuell } from './lib.js?v=0.39.2';
-import { loginFel } from './reserv.js?v=0.39.2';
+import { api, write, login, logout, isLoggedIn, arMarkor, arAdmin, esc, fmt, datum, poang, nuNav, aktuell } from './lib.js?v=0.39.3';
+import { loginFel } from './reserv.js?v=0.39.3';
 
-import { renderScorekort } from './scorekort.js?v=0.39.2';
-import { minnenWidget } from './minnen.js?v=0.39.2';
+import { renderScorekort } from './scorekort.js?v=0.39.3';
+import { minnenWidget } from './minnen.js?v=0.39.3';
 
 const app = document.getElementById('app');
 const pending = new Map(); // `${runda}-${hal}` -> {runda_id, hal_nr, slag, puttar} som inte sparats än

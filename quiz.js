@@ -1,10 +1,9 @@
 // Quiz och flashcards (admin, migrering 24): frågor skapas automatiskt ur databasen och kan kompletteras med egna.
 // #/admin/quiz – lista och ny quiz · #/admin/quiz/<id> – redigera · #/quiz/<id> – visa på storskärm (quiz eller flashcards).
-import { api, allaRader, write, esc, fmt, isLoggedIn, arAdmin } from './lib.js?v=0.39.2';
-import { visaLogin } from './mata.js?v=0.39.2';
-import { banTopplista } from './bana.js?v=0.39.2';
-import { laddaNedKahoot } from './kahoot.js?v=0.39.2';
-import { startaSpel } from './quizspel.js?v=0.39.2';
+import { api, allaRader, write, esc, fmt, isLoggedIn, arAdmin } from './lib.js?v=0.39.3';
+import { visaLogin } from './mata.js?v=0.39.3';
+import { banTopplista } from './bana.js?v=0.39.3';
+import { startaSpel } from './quizspel.js?v=0.39.3';
 
 const app = document.getElementById('app');
 export const AMNEN = [
@@ -194,11 +193,10 @@ async function renderQuizRedigera(id) {
   const rita = () => {
     app.innerHTML = `
       <a class="back" href="#/admin/quiz">‹ Alla quiz</a>
-      <div class="row-between"><h1>Redigera quiz</h1><span class="quiz-knappar"><button type="button" class="btn" id="kahoot" title="Ladda ned som Excel-fil för Kahoot">Till Kahoot ⤓</button><a class="btn" href="#/quiz/${id}">Visa på storskärm ›</a></span></div>
+      <div class="row-between"><h1>Redigera quiz</h1><span class="quiz-knappar"><a class="btn" href="#/quiz/${id}">Visa på storskärm ›</a></span></div>
       <div class="card form quiz-form qp-starta"><strong>Spela med telefoner</strong> <span class="dim small">alla svarar i sin telefon, poäng för rätt och snabbt svar, resultatet sparas per person</span>
         <div class="quiz-knappar"><label>Tid per fråga <select id="qp-tidval">${[10, 15, 20, 30, 45].map((n) => `<option value="${n}" ${n === 20 ? 'selected' : ''}>${n} s</option>`).join('')}</select></label>
         <button type="button" class="btn primary" id="qp-starta">Starta på tv:n ›</button></div><p class="hint" id="qp-msg"></p></div>
-      <p class="hint" id="kahootmsg" role="status"></p>
       <div class="card form quiz-form"><label>Namn<input type="text" id="qnamn" maxlength="100" value="${esc(q.namn)}"></label><p class="hint" id="qstatus" role="status"></p></div>
       <h2>${fragor.length} frågor</h2>
       <ol class="quiz-lista">${fragor.map((f, i) => `<li class="card">
@@ -226,15 +224,6 @@ async function renderQuizRedigera(id) {
       const msg = document.getElementById('qp-msg'); msg.textContent = 'Startar …';
       try { const sp = await startaSpel({ ...q, fragor }, Number(document.getElementById('qp-tidval').value)); location.hash = `#/quizspel/${sp.id}`; }
       catch (e) { msg.textContent = `Kunde inte starta: ${e.message}`; }
-    };
-    document.getElementById('kahoot').onclick = () => {
-      const r = laddaNedKahoot(q.namn, fragor);
-      const delar = [];
-      if (r.antal) delar.push(`${r.antal} frågor nedladdade. Öppna Kahoot i webbläsaren på datorn → Skapa → Lägg till fråga → Importera → Importera kalkylblad (längst ned) och välj filen.`);
-      else delar.push('Inga frågor att exportera – Kahoot behöver minst ett fel svar per fråga.');
-      if (r.hoppade.length) delar.push(`Fråga ${r.hoppade.join(', ')} saknar fel svar (flashcard) och kom inte med.`);
-      if (r.kortade.length) delar.push(`Fråga ${r.kortade.join(', ')} var för lång och har kortats (Kahoot tillåter 95 tecken i frågan och 60 i svaren).`);
-      document.getElementById('kahootmsg').textContent = delar.join(' ');
     };
     document.getElementById('qnamn').onchange = (e) => { const n = e.target.value.trim(); if (n) { q.namn = n; spara({ namn: n }); } };
     app.querySelectorAll('[data-upp],[data-ner]').forEach((b) => b.onclick = () => {
@@ -281,7 +270,7 @@ export async function renderQuizVisa(id) {
   const topp = () => `<div class="qs-topp"><a href="#/admin/quiz/${id}" class="qs-ut">✕ Avsluta</a><span>${esc(q.namn)}</span><button type="button" class="qs-hel" title="Helskärm (F)">⛶</button></div>`;
   const rita = () => {
     if (!lage) {
-      app.innerHTML = `${topp()}<div class="qs-start"><img src="logo.svg?v=0.39.2" alt="" class="qs-logo"><h1>${esc(q.namn)}</h1><p>${fr.length} frågor</p>
+      app.innerHTML = `${topp()}<div class="qs-start"><img src="logo.svg?v=0.39.3" alt="" class="qs-logo"><h1>${esc(q.namn)}</h1><p>${fr.length} frågor</p>
         <div class="qs-val"><button type="button" class="btn primary" data-lage="quiz">Quiz</button><button type="button" class="btn" data-lage="kort">Flashcards</button></div>
         <p class="hint">Mellanslag eller → = nästa steg · ← = tillbaka · F = helskärm</p></div>`;
     } else if (i >= fr.length) {

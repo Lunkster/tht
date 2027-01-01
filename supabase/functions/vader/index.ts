@@ -10,6 +10,8 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const svar = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+// Nya hemliga nyckeln (sb_secret_…); ersätter SUPABASE_SERVICE_ROLE_KEY, som Supabase fasar ut 2027
+const HEMLIG_NYCKEL: string = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'];
 const TIMMAR = [9, 10, 11, 12, 13, 14, 15];
 const VARIABLER = 'temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation';
 const dagar = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
   ids = [...new Set(ids)].slice(0, 40);
   if (!ids.length) return svar({ rader: [], fel: [] });
 
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, HEMLIG_NYCKEL, { auth: { persistSession: false } });
   const [{ data: delt, error }, { data: finns }] = await Promise.all([
     db.from('deltavling').select('id,datum,tht_nr,banversion(bana(lat,lon))').in('id', ids),
     db.from('vader').select('deltavling_id,kalla,hamtad').in('deltavling_id', ids),

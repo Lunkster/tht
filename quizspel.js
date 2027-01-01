@@ -1,12 +1,12 @@
-// Spela quiz i telefonen (v0.39.1, migrering 30, punkt 41). Admin startar en omgång av en sparad quiz på tv:n
+// Spela quiz i telefonen (v0.39.2, migrering 30, punkt 41). Admin startar en omgång av en sparad quiz på tv:n
 // (#/quizspel/<id>); alla går med i sin telefon (#/spela) och svarar där. Beslut Henrik 2026-11-10: spelare väljer
 // sitt namn och admin godkänner första gången, sedan kommer telefonen ihåg dem; den personliga länken går med direkt;
 // gäster skriver sitt namn och deras resultat sparas; bara admin startar.
 // Telefonerna anropar bara databasfunktionerna quiz_* (som kontrollerar spelkod och telefonens hemliga nyckel);
 // rätt svar och poäng räknas i databasen. Båda sidorna frågar efter läget varje sekund.
-import { api, rpc, write, esc, fmt, isLoggedIn, arAdmin } from './lib.js?v=0.39.2';
-import { visaLogin } from './mata.js?v=0.39.2';
-import qrcode from './qrcode.js?v=0.39.2';
+import { api, rpc, write, esc, fmt, isLoggedIn, arAdmin } from './lib.js?v=0.39.3';
+import { visaLogin } from './mata.js?v=0.39.3';
+import qrcode from './qrcode.js?v=0.39.3';
 
 const app = document.getElementById('app');
 const BOKST = 'ABCD';

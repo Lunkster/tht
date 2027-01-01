@@ -1,6 +1,6 @@
 // Gemensamt: Supabase-anrop, inloggning med gemensam kod, hjälpfunktioner.
 
-import { SUPABASE_URL, sessionsnyckel, hamta, stoppaSkrivning, reserv } from './reserv.js?v=0.39.2';
+import { SUPABASE_URL, sessionsnyckel, hamta, stoppaSkrivning, reserv } from './reserv.js?v=0.39.3';
 export { SUPABASE_URL };
 export const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet är RLS
 // Två delade konton – koden är lösenordet. Rollen (admin/markor) står i kontots app_metadata
