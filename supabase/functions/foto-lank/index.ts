@@ -9,6 +9,8 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 const svar = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+// Nya hemliga nyckeln (sb_secret_…); ersätter SUPABASE_SERVICE_ROLE_KEY, som Supabase fasar ut 2027
+const HEMLIG_NYCKEL: string = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'];
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -17,7 +19,7 @@ Deno.serve(async (req) => {
   try { kod = String((await req.json()).kod ?? ''); } catch { /* tom */ }
   if (!/^[0-9a-f]{16,64}$/i.test(kod)) return svar({ message: 'Länken finns inte eller har tagits bort' }, 400);
 
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, HEMLIG_NYCKEL, { auth: { persistSession: false } });
   const { data: lank } = await db.from('spelar_lank').select('person_id').eq('kod', kod).maybeSingle();
   if (!lank) return svar({ message: 'Länken finns inte eller har tagits bort' }, 404);
   const { data: foton, error } = await db.from('foto')
