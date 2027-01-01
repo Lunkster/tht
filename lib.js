@@ -1,11 +1,12 @@
 // Gemensamt: Supabase-anrop, inloggning med gemensam kod, hjälpfunktioner.
 
-export const SUPABASE_URL = 'https://nlvgisjssbjethumvgdz.supabase.co';
+import { SUPABASE_URL, sessionsnyckel, hamta, stoppaSkrivning, reserv } from './reserv.js?v=0.39.3';
+export { SUPABASE_URL };
 export const SUPABASE_KEY = 'sb_publishable_3wzcVvDgcoupfWSqAis4eg_bz2e6jiG'; // publik nyckel, skyddet är RLS
 // Två delade konton – koden är lösenordet. Rollen (admin/markor) står i kontots app_metadata
 // och följer med i inloggningens JWT; databasens regler (RLS) avgör vad rollen får skriva.
 const KONTON = ['h.lundqvist+tht@gmail.com', 'h.lundqvist+thtmarkor@gmail.com', 'h.lundqvist+thtlasare@gmail.com']; // admin, markör, läsare (visningskoden)
-const SESSION_KEY = 'tht-session';
+const SESSION_KEY = sessionsnyckel('tht-session');
 
 const cache = new Map();
 
@@ -23,7 +24,7 @@ export async function api(path, { fresh = false } = {}) {
   const headers = { apikey: SUPABASE_KEY, Accept: 'application/json' };
   const s = await session(false);
   if (s) headers.Authorization = `Bearer ${s.access_token}`;
-  const p = fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers }).then(async (r) => {
+  const p = hamta(`${SUPABASE_URL}/rest/v1/${path}`, { headers }).then(async (r) => {
     if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
     return r.json();
   });
@@ -42,8 +43,10 @@ export async function allaRader(path) {
 }
 
 // ---------- funktioner i databasen (rpc) som anon, t.ex. banbetyg via personlig länk ----------
+const LASER = ['betyg_lank_info', 'minne_lank_info', 'quiz_spelare', 'quiz_lage', 'quiz_resultat'];   // går att anropa i reserven
 export async function rpc(name, args) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+  if (!LASER.includes(name)) stoppaSkrivning();
+  const r = await hamta(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args),
   });
   if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || t; } catch { /* text */ } throw new Error(m); }
@@ -53,8 +56,9 @@ export async function rpc(name, args) {
 
 // ---------- skriva (kräver inloggning) ----------
 export async function write(method, path, body, prefer = 'return=representation') {
+  stoppaSkrivning();
   const s = await session(true);
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  const r = await hamta(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
     headers: {
       apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}`,
@@ -84,7 +88,7 @@ export async function signera(namn) {
   const s = await session(false);
   if (saknas.length && s) {
     for (let i = 0; i < saknas.length; i += 200) {
-      const r = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/foton`, {
+      const r = await hamta(`${SUPABASE_URL}/storage/v1/object/sign/foton`, {
         method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ expiresIn: 12 * 3600, paths: saknas.slice(i, i + 200) }),
       });
@@ -96,19 +100,21 @@ export async function signera(namn) {
 }
 // Edge-funktioner (t.ex. foto-lank) anropas utan inloggning
 export async function funktion(namn, body) {
-  const r = await fetch(`${SUPABASE_URL}/functions/v1/${namn}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (reserv && namn !== 'foto-lank') throw new Error(`Funktionen ${namn} finns inte i reserven.`);
+  const r = await hamta(`${SUPABASE_URL}/functions/v1/${namn}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch { /* text */ }
   if (!r.ok) throw new Error(j?.message || t);
   return j;
 }
 export async function lagring(method, namn, body) {
+  stoppaSkrivning();
   const s = await session(false);
   const headers = { apikey: SUPABASE_KEY };
   if (s) headers.Authorization = `Bearer ${s.access_token}`;
   let url = `${SUPABASE_URL}/storage/v1/object/foton`;
   if (method === 'POST') { url += `/${namn}`; headers['Content-Type'] = 'image/jpeg'; headers['cache-control'] = 'max-age=31536000'; headers['x-upsert'] = 'false'; }
   else { headers['Content-Type'] = 'application/json'; body = JSON.stringify({ prefixes: namn }); }   // DELETE: namn = lista
-  const r = await fetch(url, { method, headers, body });
+  const r = await hamta(url, { method, headers, body });
   if (!r.ok) { const t = await r.text(); let m = t; try { m = JSON.parse(t).message || t; } catch { /* text */ } throw new Error(m); }
   return r.json().catch(() => null);
 }
@@ -120,7 +126,7 @@ let current = load();
 if (current && !current.roll) current.roll = rollUr(current.access_token); // äldre sparad session
 
 async function auth(grant, body) {
-  const r = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
+  const r = await hamta(`${SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
     method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   if (!r.ok) return null;

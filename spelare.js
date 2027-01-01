@@ -1,7 +1,7 @@
 // Personsida: en spelares nyckeltal, resultat per år, snittpoäng över tid och resultatfördelning.
-import { api, allaRader, esc, fmt, nuNav, aktuell, snittPoang } from './lib.js?v=0.39.2';
-import { inbordesSpelare } from './inbordes.js?v=0.39.2';
-import { hamtaQuizResultat, quizPerSpelare } from './quizspel.js?v=0.39.2';
+import { api, allaRader, esc, fmt, nuNav, aktuell, snittPoang } from './lib.js?v=0.39.3';
+import { inbordesSpelare } from './inbordes.js?v=0.39.3';
+import { hamtaQuizResultat, quizPerSpelare } from './quizspel.js?v=0.39.3';
 
 const app = document.getElementById('app');
 const BLA = '#3987e5';                       // seriefärg 1 (validerad mot mörk yta)

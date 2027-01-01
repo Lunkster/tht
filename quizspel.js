@@ -4,9 +4,9 @@
 // gäster skriver sitt namn och deras resultat sparas; bara admin startar.
 // Telefonerna anropar bara databasfunktionerna quiz_* (som kontrollerar spelkod och telefonens hemliga nyckel);
 // rätt svar och poäng räknas i databasen. Båda sidorna frågar efter läget varje sekund.
-import { api, rpc, write, esc, fmt, isLoggedIn, arAdmin } from './lib.js?v=0.39.2';
-import { visaLogin } from './mata.js?v=0.39.2';
-import qrcode from './qrcode.js?v=0.39.2';
+import { api, rpc, write, esc, fmt, isLoggedIn, arAdmin } from './lib.js?v=0.39.3';
+import { visaLogin } from './mata.js?v=0.39.3';
+import qrcode from './qrcode.js?v=0.39.3';
 
 const app = document.getElementById('app');
 const BOKST = 'ABCD';
